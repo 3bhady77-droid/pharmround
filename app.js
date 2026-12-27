@@ -1,4 +1,4 @@
-/* MedRound · 3bhady · PH203 practical — six quizzes, notebook, history, weak spots, review, plan, backup. */
+/* 3bhady · PH203 practical — six quizzes, notebook, history, weak spots, review, plan, backup. */
 (function () {
     'use strict';
     var LET = ['A', 'B', 'C', 'D'];
