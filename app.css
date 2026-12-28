@@ -228,3 +228,24 @@ details.nb summary::-webkit-details-marker{display:none}
   .mistakes li{grid-template-columns:auto auto 1fr}
   .linkbtn{min-height:40px;display:inline-flex;align-items:center}
 }
+
+/* ------------------------------------------------ mistakes, one box per section */
+.exbox{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.exsum{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px;cursor:pointer;list-style:none}
+.exsum::-webkit-details-marker{display:none}
+.extitle{font-size:16px;font-weight:600;color:var(--ink)}
+.exmeta{font-family:var(--ui);font-size:13px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.exbox[open]>.exsum{border-bottom:1px solid var(--line);background:#fbfaf7}
+.exbody{padding:12px 14px 2px}
+.exbody .nb{margin:0 0 8px}
+
+@media (max-width:720px){
+  .exsum{min-height:58px;padding:12px 14px;gap:10px}
+  .extitle{font-size:16.5px}
+  .exmeta{font-size:13.5px}
+  .exbody{padding:10px 10px 2px}
+  /* faint greys were unreadable at phone size */
+  :root{--ink3:#5b6270}
+  .qsub,.count,.cmeta,.src,.nbm,.hat,.fact,.empty,.histhead span,.weakmeta,.pmeta,.nbn{color:#5b6270}
+  ::placeholder{color:#6a7280;opacity:1}
+}

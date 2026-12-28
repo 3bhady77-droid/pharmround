@@ -199,17 +199,51 @@
     }
 
     /* -------------------------------------------------------------- notebook */
+    function everWrong() {
+        var out = {};
+        DATA.forEach(function (s) {
+            hist(s.id).forEach(function (a) {
+                Object.keys(a.answers || {}).forEach(function (qid) {
+                    var e = QINDEX[qid];
+                    if (!e) return;
+                    if (a.answers[qid] === e.q.ans) return;
+                    var cur = out[qid];
+                    if (!cur || (a.at && (!cur.at || a.at < cur.at))) out[qid] = { picked: a.answers[qid], at: a.at, sectionId: s.id };
+                });
+            });
+        });
+        return out;
+    }
+
+    /* Mistakes stay saved per section, even after a retake gets them right. */
     function mistakesScreen(showCleared) {
+        var ever = everWrong();
         var lat = latest();
-        var due = Object.keys(lat).filter(function (qid) { return QINDEX[qid] && lat[qid].picked !== QINDEX[qid].q.ans; });
-        var cleared = Object.keys(lat).filter(function (qid) { return QINDEX[qid] && lat[qid].picked === QINDEX[qid].q.ans; });
+        var due = Object.keys(ever);
+        var cleared = Object.keys(ever).filter(function (qid) {
+            return QINDEX[qid] && lat[qid] && lat[qid].picked === QINDEX[qid].q.ans;
+        });
         var list = (showCleared ? cleared : due);
-        var body = list.length ? list.map(function (qid) {
-            var e = QINDEX[qid], l = lat[qid];
-            return '<details class="nb"><summary><span class="nbn">' + esc(e.s.title) + ' · سؤال ' + e.q.n + '</span>' +
-                '<span class="nbt">' + esc(e.q.en) + '</span>' +
-                '<span class="nbm">إجابتك: ' + (l.picked === undefined ? '—' : LET[l.picked]) + ' · الصح: ' + LET[e.q.ans] + ' · ' + fmt(l.at) + '</span></summary>' +
-                '<div class="nbbody">' + correction(e.q, l.picked) + '</div></details>';
+        var groups = {};
+        list.forEach(function (qid) {
+            var e = QINDEX[qid];
+            if (!e) return;
+            (groups[e.s.id] = groups[e.s.id] || []).push(qid);
+        });
+        var h = allHist();
+        var body = list.length ? DATA.filter(function (s) { return groups[s.id] && groups[s.id].length; }).map(function (s) {
+            var atts = h[s.id] || [];
+            var last = atts.length ? atts[0] : null;
+            var items = groups[s.id].sort(function (a, b) { return QINDEX[a].q.n - QINDEX[b].q.n; }).map(function (qid) {
+                var e = QINDEX[qid], l = showCleared ? lat[qid] : ever[qid];
+                return '<details class="nb"><summary><span class="nbn">سؤال ' + e.q.n + '</span>' +
+                    '<span class="nbt">' + esc(e.q.en) + '</span>' +
+                    '<span class="nbm">إجابتك: ' + (l.picked === undefined ? '—' : LET[l.picked]) + ' · الصح: ' + LET[e.q.ans] + (l.at ? ' · ' + fmt(l.at) : '') + '</span></summary>' +
+                    '<div class="nbbody">' + correction(e.q, l.picked) + '</div></details>';
+            }).join('');
+            return '<details class="exbox"><summary class="exsum"><span class="extitle">' + esc(s.title) + '</span>' +
+                '<span class="exmeta">' + (last ? last.right + '/' + last.total + ' · ' : '') + groups[s.id].length + ' خطأ</span></summary>' +
+                '<div class="exbody">' + items + '</div></details>';
         }).join('') : '<p class="empty">' + (showCleared ? 'لسه مفيش أسئلة اتصلحت بعد ما كانت غلط.' : 'مفيش أخطاء محفوظة. أول ما تحل أي ورقة، أي سؤال تغلط فيه هيظهر هنا لوحده.') + '</p>';
         return head('mistakes') + '<div class="bar"><a class="back" href="#/">← الأقسام</a><span class="count">دفتر الأخطاء</span></div>' +
             '<div class="qhead"><p class="kicker">كل الأقسام</p><h2 class="qtitle">دفتر الأخطاء</h2><p class="qsub">كل سؤال غلطت فيه، محفوظ وبيتفتح تاني بسبب الإجابة وصورة السلايد.</p></div>' +
